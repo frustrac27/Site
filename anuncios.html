@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Anúncios</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: #f4f7fc;
+      color: #333;
+      line-height: 1.6;
+      padding: 20px;
+      position: relative;
+      min-height: 100vh;
+    }
+
+    h1 {
+      text-align: center;
+      margin: 30px 0 10px;
+      color: #007bff;
+      font-weight: 600;
+    }
+
+    /* Carregamento */
+    .carregando {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(255, 255, 255, 0.95);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 2000;
+      flex-direction: column;
+    }
+
+    .spinner {
+      width: 50px;
+      height: 50px;
+      border: 5px solid #f3f3f3;
+      border-top: 5px solid #007bff;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .carregando p {
+      margin-top: 15px;
+      color: #555;
+      font-size: 1.1em;
+    }
+
+    /* Botão recarregar */
+    .btn-recarregar {
+      display: block;
+      margin: 15px auto;
+      padding: 10px 20px;
+      background: #007bff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.95em;
+      box-shadow: 0 2px 6px rgba(0, 123, 255, 0.3);
+    }
+
+    .btn-recarregar:hover {
+      background: #0056b3;
+    }
+
+    /* Carrossel de Destaque */
+    .carrossel-container {
+      max-width: 800px;
+      margin: 0 auto 30px;
+      position: relative;
+      overflow: hidden;
+      border-radius: 16px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+    }
+
+    .carrossel {
+      display: flex;
+      transition: transform 0.5s ease;
+    }
+
+    .carrossel-item {
+      min-width: 100%;
+      position: relative;
+    }
+    
+    .carrossel-imagem {
+  width: 100%;
+  height: 340px; /* Aumentado: bom para telas de celular e desktop */
+  object-fit: cover; /* Mantém proporção, corta apenas o excesso de forma elegante */
+  border-radius: 16px;
+}
+
+
+
+    .carrossel-info {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+      color: white;
+      padding: 20px;
+      border-radius: 0 0 16px 16px;
+    }
+
+    .carrossel-titulo {
+      font-size: 1.2em;
+      font-weight: 600;
+    }
+
+    .carrossel-contato {
+      font-size: 0.9em;
+      opacity: 0.9;
+    }
+
+    /* Indicadores do carrossel */
+    .indicadores {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .indicador {
+      width: 12px;
+      height: 12px;
+      background: #ccc;
+      border-radius: 50%;
+      cursor: pointer;
+    }
+
+    .indicador.ativo {
+      background: #007bff;
+    }
+
+    /* Lista de anúncios */
+    .lista-anuncios {
+      max-width: 800px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 20px;
+    }
+
+    .anuncio-card {
+      background: white;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      transition: transform 0.3s ease;
+    }
+
+    .anuncio-card:hover {
+      transform: translateY(-5px);
+    }
+
+    .anuncio-poster {
+  width: 100%;
+  height: 260px; /* Aumentado de 240px para melhor visualização */
+  object-fit: cover; /* Garante que a imagem preencha todo o espaço sem distorcer */
+  border-bottom: 1px solid #eee;
+}
+
+    .btn-contato-lista {
+      display: block;
+      width: 100%;
+      padding: 12px;
+      background: #007bff;
+      color: white;
+      text-align: center;
+      font-size: 0.95em;
+      font-weight: 500;
+      border: none;
+      cursor: pointer;
+    }
+
+    .btn-contato-lista:hover {
+      background: #0056b3;
+    }
+
+    /* FAB Container */
+    .fab-container {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      z-index: 1000;
+    }
+
+    /* FAB Principal */
+    .fab-main {
+      width: 60px;
+      height: 60px;
+      background: #007bff;
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      box-shadow: 0 4px 12px rgba(0, 123, 255, 0.4);
+      cursor: pointer;
+      font-size: 1.5em;
+      transition: all 0.3s ease;
+      z-index: 1002;
+    }
+
+    .fab-main.expandido {
+      transform: rotate(45deg);
+      background: #d9534f;
+    }
+
+    /* FABs Secundários */
+    .fab-secundario {
+      position: absolute;
+      right: 0;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: white;
+      font-size: 1.3em;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      transform: translateY(15px);
+      transition: all 0.3s ease;
+      z-index: 1001;
+    }
+
+    .fab-email {
+      background: #333;
+      bottom: 80px;
+    }
+
+    .fab-instagram {
+      background: #E1306C;
+      bottom: 140px; /* 60px de distância do anterior */
+    }
+
+    .fab-secundario.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Tooltips */
+    .fab-tooltip {
+      position: absolute;
+      right: 80px;
+      width: 80px;
+      text-align: center;
+      background: #333;
+      color: white;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 0.85em;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      z-index: 1001;
+    }
+
+    .fab-tooltip-email {
+      bottom: 90px;
+    }
+
+    .fab-tooltip-instagram {
+      bottom: 150px;
+    }
+
+    .fab-tooltip.show {
+      opacity: 1;
+    }
+
+    /* Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.6);
+      justify-content: center;
+      align-items: center;
+      z-index: 2000;
+    }
+
+    .modal-conteudo {
+      background: white;
+      width: 90%;
+      max-width: 500px;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .modal-imagem {
+  width: 100%;
+  height: 300px; /* Aumentado para impacto visual */
+  object-fit: cover; /* Imagem completa, centralizada, sem esticar */
+}
+
+    .modal-body {
+      padding: 20px;
+    }
+
+    .modal-descricao {
+      font-size: 1em;
+      color: #555;
+      line-height: 1.7;
+      margin-bottom: 20px;
+    }
+
+    .botoes-contato {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .btn-contato-modal {
+      padding: 10px 14px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95em;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: white;
+      flex: 1;
+      min-width: 110px;
+      justify-content: center;
+    }
+
+    .btn-whatsapp { background: #25D366; }
+    .btn-instagram { background: #E1306C; }
+    .btn-email { background: #333; }
+
+    .reacoes {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      margin-top: 15px;
+      padding: 15px 0 0;
+      border-top: 1px solid #eee;
+    }
+
+    .btn-reacao {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-size: 0.9em;
+      color: #555;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    .btn-reacao:hover {
+      color: #007bff;
+    }
+
+    .btn-reacao span {
+      margin-top: 4px;
+    }
+
+    .modal-fechar {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      font-size: 1.5em;
+      background: rgba(0, 0, 0, 0.2);
+      color: white;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      z-index: 10;
+    }
+    .anuncio-poster, .carrossel-imagem, .modal-imagem {
+  transition: transform 0.4s ease;
+}
+  </style>
+</head>
+<body>
+
+  <!-- Tela de Carregamento -->
+  <div class="carregando" id="carregando">
+    <div class="spinner"></div>
+    <p>Carregando anúncios...</p>
+  </div>
+
+  <h1>🔥 Últimos Anúncios</h1>
+
+  <!-- Carrossel de Destaque -->
+  <div class="carrossel-container">
+    <div class="carrossel" id="carrossel"></div>
+    <div class="indicadores" id="indicadores"></div>
+  </div>
+
+  <button class="btn-recarregar" onclick="carregarAnuncios()">🔄 Recarregar</button>
+
+  <!-- Lista de Anúncios -->
+  <div class="lista-anuncios" id="listaAnuncios"></div>
+
+  <!-- FABs -->
+  <div class="fab-container">
+    <div class="fab-secundario fab-email" id="fabEmail" onclick="enviarEmail()">
+  ✉️
+</div>
+    <div class="fab-tooltip fab-tooltip-email" id="tipEmail">E-mail</div>
+
+    <div class="fab-secundario fab-instagram" id="fabInstagram" onclick="window.open('https://instagram.com/seu_perfil', '_blank')">📷</div>
+    <div class="fab-tooltip fab-tooltip-instagram" id="tipInstagram">Instagram</div>
+
+    <div class="fab-main" id="fabMain" onclick="toggleFabs()">➕</div>
+  </div>
+
+  <!-- Modal de Detalhes -->
+  <div class="modal" id="modal">
+    <div class="modal-conteudo">
+      <img id="modal-imagem" class="modal-imagem" src="" alt="Imagem do anúncio" />
+      <div class="modal-body">
+        <p id="modal-descricao" class="modal-descricao"></p>
+        <div class="botoes-contato" id="botoesContato"></div>
+        <div class="reacoes">
+          <button class="btn-reacao" onclick="reagir('gostei')"><span>👍</span> Gostei</button>
+          <button class="btn-reacao" onclick="reagir('nao_gostei')"><span>👎</span> Não gostei</button>
+          <button class="btn-reacao" onclick="reagir('denunciar')"><span>🚩</span> Denunciar</button>
+        </div>
+      </div>
+      <div class="modal-fechar" onclick="fecharModal()">✕</div>
+    </div>
+  </div>
+
+  <script>
+    const API = 'https://2b71dc4a39a94b.lhr.life';
+    let anuncios = [];
+    let currentIndex = 0;
+    let anuncioAtual = null;
+
+    // Registro de visita ao carregar
+    window.onload = async () => {
+      await fetch(`${API}/visita-site`, { method: 'POST' });
+      await carregarAnuncios();
+    };
+
+    // Carregar anúncios
+    async function carregarAnuncios() {
+      document.getElementById('carregando').style.display = 'flex';
+      try {
+        const res = await fetch(`${API}/anuncios`);
+        anuncios = await res.json();
+
+        if (!Array.isArray(anuncios)) throw new Error('Dados inválidos');
+
+        // Atualizar carrossel
+        atualizarCarrossel(anuncios.slice(0, 5));
+
+        // Atualizar lista
+        const lista = document.getElementById('listaAnuncios');
+        lista.innerHTML = '';
+
+        anuncios.forEach(adv => {
+          const card = document.createElement('div');
+          card.className = 'anuncio-card';
+          card.onclick = () => abrirModal(adv);
+          card.innerHTML = `
+            <img src="${adv.imagem_url}" alt="Anúncio" class="anuncio-poster" />
+            <button class="btn-contato-lista">💬 Contato</button>
+          `;
+          lista.appendChild(card);
+        });
+      } catch (err) {
+        console.error(err);
+        document.getElementById('listaAnuncios').innerHTML = `
+          <p style="grid-column: 1 / -1; text-align: center; color: #d9534f;">
+            Erro ao carregar anúncios.
+          </p>
+        `;
+      } finally {
+        document.getElementById('carregando').style.display = 'none';
+      }
+    }
+
+    // Carrossel
+    function atualizarCarrossel(itens) {
+      const carrossel = document.getElementById('carrossel');
+      const indicadores = document.getElementById('indicadores');
+      carrossel.innerHTML = '';
+      indicadores.innerHTML = '';
+
+      itens.forEach((item, i) => {
+        const div = document.createElement('div');
+        div.className = 'carrossel-item';
+        div.innerHTML = `
+          <img src="${item.imagem_url}" alt="Destaque" class="carrossel-imagem" />
+          <div class="carrossel-info">
+            <div class="carrossel-titulo">Oferta</div>
+            <div class="carrossel-contato">
+              ${item.whatsapp ? '📱 WhatsApp' : item.email ? '✉️ E-mail' : '📷 Instagram'}
+            </div>
+          </div>
+        `;
+        carrossel.appendChild(div);
+
+        const dot = document.createElement('div');
+        dot.className = i === 0 ? 'indicador ativo' : 'indicador';
+        dot.onclick = () => goToSlide(i);
+        indicadores.appendChild(dot);
+      });
+
+      currentIndex = 0;
+      updateCarrossel();
+      startAutoSlide();
+    }
+
+    function goToSlide(index) {
+      currentIndex = index;
+      updateCarrossel();
+    }
+
+    function updateCarrossel() {
+      const carrossel = document.getElementById('carrossel');
+      const dots = document.querySelectorAll('.indicador');
+      carrossel.style.transform = `translateX(-${currentIndex * 100}%)`;
+      dots.forEach((dot, i) => {
+        dot.classList.toggle('ativo', i === currentIndex);
+      });
+    }
+
+    function nextSlide() {
+      const total = document.querySelectorAll('.carrossel-item').length;
+      currentIndex = (currentIndex + 1) % total;
+      updateCarrossel();
+    }
+
+    function startAutoSlide() {
+      setInterval(nextSlide, 4000);
+    }
+
+    // FABs Expansíveis
+    function toggleFabs() {
+      const fabMain = document.getElementById('fabMain');
+      const fabEmail = document.getElementById('fabEmail');
+      const fabInstagram = document.getElementById('fabInstagram');
+      const tipEmail = document.getElementById('tipEmail');
+      const tipInstagram = document.getElementById('tipInstagram');
+
+      fabMain.classList.toggle('expandido');
+
+      if (fabMain.classList.contains('expandido')) {
+        setTimeout(() => fabEmail.classList.add('show'), 50);
+        setTimeout(() => fabInstagram.classList.add('show'), 100);
+        setTimeout(() => tipEmail.classList.add('show'), 50);
+        setTimeout(() => tipInstagram.classList.add('show'), 100);
+      } else {
+        fabEmail.classList.remove('show');
+        fabInstagram.classList.remove('show');
+        tipEmail.classList.remove('show');
+        tipInstagram.classList.remove('show');
+      }
+    }
+
+    // Modal
+    function abrirModal(anuncio) {
+      anuncioAtual = anuncio;
+      document.getElementById('modal-imagem').src = anuncio.imagem_url;
+      document.getElementById('modal-descricao').textContent = anuncio.descricao;
+
+      // Botões de contato
+      const botoes = document.getElementById('botoesContato');
+      botoes.innerHTML = '';
+
+      if (anuncio.whatsapp) {
+        const clean = anuncio.whatsapp.replace(/\D/g, '');
+        const msg = encodeURIComponent('Olá, vi seu anúncio!');
+        botoes.innerHTML += `
+          <button class="btn-contato-modal btn-whatsapp" 
+                  onclick="window.open('https://wa.me/${clean}?text=${msg}', '_blank')">
+            📱 WhatsApp
+          </button>`;
+      }
+
+      if (anuncio.instagram) {
+        const user = anuncio.instagram.replace('@', '');
+        botoes.innerHTML += `
+          <button class="btn-contato-modal btn-instagram" 
+                  onclick="window.open('https://instagram.com/${user}', '_blank')">
+            📷 Instagram
+          </button>`;
+      }
+
+      if (anuncio.email) {
+        const subject = encodeURIComponent('Interesse no anúncio');
+        const body = encodeURIComponent('Olá, vi seu anúncio!');
+        botoes.innerHTML += `
+          <button class="btn-contato-modal btn-email" 
+                  onclick="window.location.href='mailto:${anuncio.email}?subject=${subject}&body=${body}'">
+            ✉️ E-mail
+          </button>`;
+      }
+
+      // Registrar visita ao anúncio
+      fetch(`${API}/visita-anuncio/${anuncio.id}`, { method: 'POST' });
+
+      // Mostrar modal
+      document.getElementById('modal').style.display = 'flex';
+    }
+
+    function fecharModal() {
+      document.getElementById('modal').style.display = 'none';
+    }
+
+    // Reações
+    async function reagir(tipo) {
+      if (!anuncioAtual) return;
+
+      await fetch(`${API}/reacao`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ anuncio_id: anuncioAtual.id, tipo })
+      });
+
+      alert(tipo === 'denunciar'
+        ? 'Denúncia enviada. Agradecemos!'
+        : 'Obrigado pela sua opinião!');
+
+      fecharModal();
+    }
+
+    // Fechar modal ao clicar fora
+    window.onclick = (e) => {
+      if (e.target === document.getElementById('modal')) {
+        fecharModal();
+      }
+    };
+    
+    function enviarEmail() {
+  const email = 'fe90163@gmail.com';
+  const assunto = encodeURIComponent('Quero anunciar no seu site');
+  const corpo = encodeURIComponent(
+    'Olá!\n\nEstou interessado em anunciar no seu site.\n' +
+    'Poderia me enviar mais informações sobre valores, formatos e prazos?\n\n' +
+    'Aguardo seu retorno.\n\nObrigado!'
+  );
+
+  const mailtoLink = `mailto:${email}?subject=${assunto}&body=${corpo}`;
+  window.location.href = mailtoLink;
+}
+  </script>
+
+</body>
+</html>
